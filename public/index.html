@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#dfe8ec"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><title>Coffee</title></head>
+<body>
+<p class="net" role="status">Reconnecting</p>
+<main class="board">
+  <h1 class="sr">Coffee orders</h1>
+  <section class="col making"><h2>Making <b id="nMaking"></b></h2><ul id="making"></ul></section>
+  <section class="col ready" aria-live="polite"><h2>Ready <b id="nReady"></b></h2><ul id="ready"></ul></section>
+</main>
+<div class="dock"><button class="big" id="open">New order</button></div>
+<dialog id="sheet" aria-label="New order">
+  <form class="sheet" id="form" novalidate>
+    <div class="top">
+      <input class="field" id="name" placeholder="Your name" aria-label="Your name" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="done">
+      <button type="button" class="icon" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+    <fieldset class="menu" id="menu"><legend class="sr">Coffee</legend></fieldset>
+    <div class="send"><p class="err" id="err" role="alert"></p><button class="big" id="send">Order</button></div>
+  </form>
+</dialog>
+<script type="module" src="order.js"></script>
+</body>
+</html>

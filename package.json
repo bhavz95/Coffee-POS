@@ -1,0 +1,7 @@
+{
+  "name": "coffee-pos",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "scripts": { "dev": "node test/dev.js", "test": "node test/api.test.js" }
+}

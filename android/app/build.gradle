@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.bhavz95.coffeepos'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.bhavz95.coffeepos'
+        minSdk 26
+        targetSdk 34
+        versionCode((System.getenv('BUILD_NUMBER') ?: '1') as int)
+        versionName "1.${versionCode}"
+    }
+    // A shared sideload key, so each new build installs over the last one. Not for the Play Store.
+    signingConfigs {
+        sideload {
+            storeFile file('sideload.keystore')
+            storePassword 'android'
+            keyAlias 'sideload'
+            keyPassword 'android'
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.sideload } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
