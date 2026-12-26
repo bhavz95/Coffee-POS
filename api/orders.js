@@ -1,4 +1,4 @@
-import { db } from '../lib/db.js';
+import { add, list, mark } from '../lib/store.js';
 import { MENU } from '../public/menu.js';
 
 const READY_SHOWN_MS = 30 * 60 * 1000;
@@ -12,21 +12,18 @@ const guard = (fn) => async (req) => {
     return await fn(req);
   } catch (e) {
     console.error(e);
-    return json({ error: e.message === 'No database connected' ? e.message : 'Try again' }, 500);
+    return json({ error: 'Try again' }, 500);
   }
 };
 
 // The guest board. ?all=1 is the barista's view, with times.
 export const GET = guard(async (req) => {
-  const all = new URL(req.url).searchParams.has('all');
-
-  const [values] = await db(['HVALS', 'orders']);
-  const orders = values.map((v) => JSON.parse(v)).sort((a, b) => a.id - b.id);
+  const orders = (await list()).sort((a, b) => a.id - b.id || a.at - b.at);
   const making = orders.filter((o) => o.status === 'making');
   const ready = orders.filter((o) => o.status === 'ready').sort((a, b) => b.readyAt - a.readyAt);
-  if (all) return json({ making, ready, now: Date.now() });
+  if (new URL(req.url).searchParams.has('all')) return json({ making, ready, now: Date.now() });
 
-  const slim = ({ id, name, drink }) => ({ id, name, drink });
+  const slim = ({ id, uid, name, drink }) => ({ id, uid, name, drink });
   return json(
     {
       making: making.map(slim),
@@ -43,30 +40,14 @@ export const POST = guard(async (req) => {
   const drink = MENU.find((d) => d.id === body?.drink);
   if (!name) return json({ error: 'Add your name' }, 400);
   if (!drink) return json({ error: 'Pick a drink' }, 400);
-
-  const [open, id] = await db(['HLEN', 'orders'], ['INCR', 'next-id']);
-  if (open >= MAX_OPEN) return json({ error: 'Queue is full' }, 429);
-
-  const order = { id, name, drink: drink.id, status: 'making', at: Date.now() };
-  await db(['HSET', 'orders', String(id), JSON.stringify(order)]);
+  if ((await list()).length >= MAX_OPEN) return json({ error: 'Queue is full' }, 429);
+  const { id } = await add(name, drink.id);
   return json({ id, name, drink: drink.id }, 201);
 });
 
 export const PATCH = guard(async (req) => {
-  const { id, status } = (await req.json().catch(() => null)) || {};
+  const { uid, status } = (await req.json().catch(() => null)) || {};
   if (!['making', 'ready', 'picked'].includes(status)) return json({ error: 'Bad status' }, 400);
-
-  const [raw] = await db(['HGET', 'orders', String(id)]);
-  if (!raw) return json({ error: 'Order is gone' }, 404);
-  const order = { ...JSON.parse(raw), status };
-
-  if (status === 'picked') {
-    order.pickedAt = Date.now();
-    await db(['HDEL', 'orders', String(id)], ['RPUSH', 'history', JSON.stringify(order)]);
-  } else {
-    if (status === 'ready') order.readyAt = Date.now();
-    else delete order.readyAt;
-    await db(['HSET', 'orders', String(id), JSON.stringify(order)]);
-  }
-  return json(order);
+  const order = await mark(String(uid), status);
+  return order ? json(order) : json({ error: 'Order is gone' }, 404);
 });

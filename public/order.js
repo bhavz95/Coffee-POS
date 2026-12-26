@@ -1,5 +1,5 @@
 import { MENU } from './menu.js';
-import { $, api, drinks, el, glass, poll } from './shared.js';
+import { $, api, drinks, el, glass, poll, who } from './shared.js';
 
 const seen = new Set();
 let last = '', first = true;
@@ -7,11 +7,11 @@ let last = '', first = true;
 function draw(list, orders, key) {
   list.replaceChildren(...orders.map((o) => {
     const li = el('li', 'ticket');
-    const tag = key + o.id;
+    const tag = key + o.uid;
     if (!first && !seen.has(tag)) li.classList.add('new');
     seen.add(tag);
     const text = el('div');
-    text.append(el('span', 'who', o.name), el('span', 'what', drinks[o.drink]?.name ?? o.drink));
+    text.append(who(o), el('span', 'what', drinks[o.drink]?.name ?? o.drink));
     li.append(glass(o.drink), text);
     return li;
   }));

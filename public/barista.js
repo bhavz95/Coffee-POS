@@ -1,8 +1,8 @@
-import { $, api, drinks, el, glass, poll } from './shared.js';
+import { $, api, drinks, el, glass, poll, who } from './shared.js';
 
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500l5.500 5.500L20 7"/></svg>';
 const UNDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
-let top = null; // highest order number heard so far
+let heard = null; // orders already chimed for
 let refresh, audio;
 
 function chime() {
@@ -24,14 +24,14 @@ function chime() {
   navigator.vibrate?.(200);
 }
 
-function button(cls, label, html, id, status) {
+function button(cls, label, html, uid, status) {
   const b = el('button', cls);
   b.innerHTML = html;
   b.setAttribute('aria-label', label);
   b.onclick = async () => {
     b.disabled = true;
     try {
-      await api('', { method: 'PATCH', body: JSON.stringify({ id, status }) });
+      await api('', { method: 'PATCH', body: JSON.stringify({ uid, status }) });
     } catch {
       b.disabled = false;
     }
@@ -44,7 +44,7 @@ function row(o, wait) {
   const li = el('li', 'row');
   const text = el('div');
   const drink = drinks[o.drink]?.name ?? o.drink;
-  text.append(el('span', 'who', o.name), el('span', 'what', wait ? `${drink}, ${wait} min` : drink));
+  text.append(who(o), el('span', 'what', wait ? `${drink}, ${wait} min` : drink));
   li.append(glass(o.drink), text);
   return li;
 }
@@ -52,9 +52,8 @@ function row(o, wait) {
 let last = '';
 async function load() {
   const { making, ready, now } = await api('?all=1');
-  const max = Math.max(0, ...making.map((o) => o.id));
-  if (top !== null && max > top) chime();
-  top = Math.max(top ?? 0, max);
+  if (heard && making.some((o) => !heard.has(o.uid))) chime();
+  heard = new Set([...making, ...ready].map((o) => o.uid));
 
   const waits = making.map((o) => Math.floor((now - o.at) / 60000));
   const key = JSON.stringify([making, ready, waits]);
@@ -63,7 +62,7 @@ async function load() {
 
   $('#making').replaceChildren(...making.map((o, i) => {
     const li = row(o, waits[i]);
-    li.append(button('done', `${o.name} done`, TICK, o.id, 'ready'));
+    li.append(button('done', `${o.name} done`, TICK, o.uid, 'ready'));
     return li;
   }));
   if (!making.length) {
@@ -74,8 +73,8 @@ async function load() {
   $('#ready').replaceChildren(...ready.map((o) => {
     const li = row(o);
     li.append(
-      button('icon', `Undo ${o.name}`, UNDO, o.id, 'making'),
-      button('clear', `${o.name} picked up`, 'Picked up', o.id, 'picked')
+      button('icon', `Undo ${o.name}`, UNDO, o.uid, 'making'),
+      button('clear', `${o.name} picked up`, 'Picked up', o.uid, 'picked')
     );
     return li;
   }));

@@ -6,8 +6,7 @@
 
 ## Vercel setup
 
-1. Import this repo.
-2. Storage → add **Upstash for Redis** and connect it to the project.
-3. Redeploy.
+Import this repo. Nothing else to add: orders are kept in Vercel's built-in cache.
+If the site asks guests to log in, turn off Settings → Deployment Protection.
 
-Change the drinks in `public/menu.js`. Try it locally with `npm run dev`. Picked-up orders are kept in the `history` list in Redis.
+Change the drinks in `public/menu.js`. Try it locally with `npm run dev`. Orders clear, and numbers restart at 1, after a day without changes.

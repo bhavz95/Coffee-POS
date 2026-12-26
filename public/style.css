@@ -23,6 +23,8 @@ h2 b { font-weight: 600; color: var(--soft); font-variant-numeric: tabular-nums;
 .ticket { display: flex; align-items: center; gap: 12px; padding: 10px 0; min-width: 0; }
 .ticket div { min-width: 0; }
 .who { display: block; font-weight: 700; font-size: 1.15rem; line-height: 1.15; overflow-wrap: anywhere; }
+.num { color: var(--soft); font-variant-numeric: tabular-nums; }
+.ready .num { color: var(--go); }
 .what { display: block; color: var(--soft); font-size: .9rem; margin-top: 2px; }
 .ready .what { color: #2c5c48; }
 .new { animation: in .45s cubic-bezier(.2, .9, .3, 1.2); }

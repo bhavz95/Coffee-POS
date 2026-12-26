@@ -10,6 +10,12 @@ export function el(tag, cls, text) {
   return n;
 }
 
+export function who(o) {
+  const n = el('span', 'who');
+  n.append(el('span', 'num', `#${o.id}`), ` ${o.name}`);
+  return n;
+}
+
 let uid = 0;
 // The glass shows what is really in the drink.
 export function glass(id) {

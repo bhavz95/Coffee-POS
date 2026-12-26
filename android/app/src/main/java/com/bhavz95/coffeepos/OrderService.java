@@ -62,7 +62,7 @@ public class OrderService extends Service {
                     if (top >= 0 && id > top && !MainActivity.visible) {
                         String drink = o.getString("drink").replace('-', ' ');
                         drink = drink.substring(0, 1).toUpperCase() + drink.substring(1);
-                        notes.notify((int) (1000 + id), note("orders", o.getString("name"), drink).setAutoCancel(true).build());
+                        notes.notify((int) (1000 + id), note("orders", "#" + id + " " + o.getString("name"), drink).setAutoCancel(true).build());
                     }
                     max = Math.max(max, id);
                 }
