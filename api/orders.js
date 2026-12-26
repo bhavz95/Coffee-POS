@@ -1,5 +1,5 @@
 import { add, list, mark } from '../lib/store.js';
-import { MENU } from '../public/menu.js';
+import { EXTRAS, MENU } from '../public/menu.js';
 
 const READY_SHOWN_MS = 30 * 60 * 1000;
 const MAX_OPEN = 100;
@@ -15,6 +15,16 @@ const guard = (fn) => async (req) => {
     return json({ error: 'Try again' }, 500);
   }
 };
+
+// Keeps known extras only, in halves, within the limit.
+function pickExtras(input) {
+  const out = {};
+  for (const x of EXTRAS) {
+    const n = Math.min(x.max, Math.round(Number(input?.[x.id]) * 2) / 2);
+    if (n > 0) out[x.id] = n;
+  }
+  return out;
+}
 
 // The guest board. ?all=1 is the barista's view, with times.
 export const GET = guard(async (req) => {
@@ -41,7 +51,7 @@ export const POST = guard(async (req) => {
   if (!name) return json({ error: 'Add your name' }, 400);
   if (!drink) return json({ error: 'Pick a drink' }, 400);
   if ((await list()).length >= MAX_OPEN) return json({ error: 'Queue is full' }, 429);
-  const { id } = await add(name, drink.id);
+  const { id } = await add(name, drink.id, pickExtras(body.extras));
   return json({ id, name, drink: drink.id }, 201);
 });
 

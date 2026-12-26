@@ -10,6 +10,12 @@ export function el(tag, cls, text) {
   return n;
 }
 
+export function dot(x) {
+  const n = el('i', 'dot');
+  n.style.background = x.color;
+  return n;
+}
+
 export function who(o) {
   const n = el('span', 'who');
   n.append(el('span', 'num', `#${o.id}`), ` ${o.name}`);

@@ -9,4 +9,4 @@
 Import this repo. Nothing else to add: orders are kept in Vercel's built-in cache.
 If the site asks guests to log in, turn off Settings → Deployment Protection.
 
-Change the drinks in `public/menu.js`. Try it locally with `npm run dev`. Orders clear, and numbers restart at 1, after a day without changes.
+Change the drinks and sweeteners in `public/menu.js`. Try it locally with `npm run dev`. Orders clear, and numbers restart at 1, after a day without changes.

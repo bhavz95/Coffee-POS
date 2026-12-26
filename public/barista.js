@@ -1,4 +1,5 @@
-import { $, api, drinks, el, glass, poll, who } from './shared.js';
+import { EXTRAS } from './menu.js';
+import { $, api, dot, drinks, el, glass, poll, who } from './shared.js';
 
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500l5.500 5.500L20 7"/></svg>';
 const UNDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
@@ -45,6 +46,17 @@ function row(o, wait) {
   const text = el('div');
   const drink = drinks[o.drink]?.name ?? o.drink;
   text.append(who(o), el('span', 'what', wait ? `${drink}, ${wait} min` : drink));
+  const chips = EXTRAS.filter((x) => o.extras?.[x.id]).map((x) => {
+    const n = o.extras[x.id];
+    const chip = el('span', 'chip');
+    chip.append(dot(x), `${n} ${n > 1 ? x.units : x.unit} ${x.name.toLowerCase()}`);
+    return chip;
+  });
+  if (chips.length && wait !== undefined) { // only needed while making
+    const box = el('span', 'chips');
+    box.append(...chips);
+    text.append(box);
+  }
   li.append(glass(o.drink), text);
   return li;
 }

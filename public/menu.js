@@ -11,3 +11,10 @@ export const MENU = [
   { id: 'chai', name: 'Chai latte', layers: [['#c4884a', 0.7], [foam, 0.16]] },
   { id: 'hot-chocolate', name: 'Hot chocolate', layers: [[cocoa, 0.72], [foam, 0.16]] },
 ];
+
+// Sweeteners and flavors, chosen in steps of 0.5 up to max.
+export const EXTRAS = [
+  { id: 'sugar', name: 'Sugar', unit: 'tsp', units: 'tsp', max: 6, color: '#ffffff' },
+  { id: 'vanilla', name: 'Vanilla', unit: 'pump', units: 'pumps', max: 6, color: '#f0c95a' },
+  { id: 'lavender', name: 'Lavender', unit: 'pump', units: 'pumps', max: 6, color: '#a48bd6' },
+];

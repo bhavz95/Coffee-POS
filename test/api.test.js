@@ -30,10 +30,16 @@ await call('', 'PATCH', { uid, status: 'picked' });
 assert.deepEqual(await board(), [[], []]);
 assert.equal((await call('', 'PATCH', { uid, status: 'ready' }))[0], 404);
 
-// 20 at once: every order kept, numbers 2 to 21
+// Extras: halves only, capped, unknown ones dropped
+await call('', 'POST', { name: 'X', drink: 'latte', extras: { sugar: 1.5, vanilla: 99, lavender: -1, rum: 2 } });
+const x = (await call('?all=1'))[1].making[0];
+assert.deepEqual(x.extras, { sugar: 1.5, vanilla: 6 });
+await call('', 'PATCH', { uid: x.uid, status: 'picked' });
+
+// 20 at once: every order kept, numbers 3 to 22
 delay = 5;
 const ids = await Promise.all([...Array(20)].map(async (_, i) => (await call('', 'POST', { name: `G${i}`, drink: 'mocha' }))[1].id));
-assert.deepEqual(ids.sort((a, b) => a - b), [...Array(20)].map((_, i) => i + 2));
+assert.deepEqual(ids.sort((a, b) => a - b), [...Array(20)].map((_, i) => i + 3));
 
 // A second server sees them; both writing at the same moment loses nothing
 const a = await import('../lib/store.js'), b = await import('../lib/store.js?second');

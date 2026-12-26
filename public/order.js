@@ -1,5 +1,5 @@
-import { MENU } from './menu.js';
-import { $, api, drinks, el, glass, poll, who } from './shared.js';
+import { EXTRAS, MENU } from './menu.js';
+import { $, api, dot, drinks, el, glass, poll, who } from './shared.js';
 
 const seen = new Set();
 let last = '', first = true;
@@ -39,9 +39,35 @@ for (const d of MENU) {
   $('#menu').append(label);
 }
 
+let extras = {};
+const steppers = EXTRAS.map((x) => {
+  const row = el('div', 'extra');
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', x.name);
+  const less = el('button', 'step', '\u2212'), more = el('button', 'step', '+'), out = el('output', 'amount');
+  less.type = more.type = 'button';
+  less.setAttribute('aria-label', `Less ${x.name}`);
+  more.setAttribute('aria-label', `More ${x.name}`);
+  const show = () => {
+    const n = extras[x.id] || 0;
+    out.replaceChildren(el('b', '', n), ` ${n > 1 || !n ? x.units : x.unit}`);
+    less.disabled = !n;
+    more.disabled = n >= x.max;
+    row.classList.toggle('on', n > 0);
+  };
+  const add = (d) => () => { extras[x.id] = (extras[x.id] || 0) + d; show(); };
+  less.onclick = add(-0.5);
+  more.onclick = add(0.5);
+  row.append(dot(x), el('span', 'label', x.name), less, out, more);
+  $('#extras').append(row);
+  return show;
+});
+
 const sheet = $('#sheet');
 $('#open').onclick = () => {
   $('#form').reset();
+  extras = {};
+  steppers.forEach((show) => show());
   $('#err').textContent = '';
   sheet.showModal();
   sheet.scrollTop = 0;
@@ -62,7 +88,7 @@ $('#form').onsubmit = async (e) => {
   if (!drink) return;
   $('#send').disabled = true;
   try {
-    await api('', { method: 'POST', body: JSON.stringify({ name, drink }) });
+    await api('', { method: 'POST', body: JSON.stringify({ name, drink, extras }) });
     sheet.close();
     fresh = true;
     refresh();

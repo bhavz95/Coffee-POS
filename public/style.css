@@ -50,14 +50,28 @@ dialog[open] { animation: up .28s cubic-bezier(.2, .8, .2, 1); }
 .field:focus { outline: 0; border-color: var(--ink); }
 .icon { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 16px; }
 .icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.menu { border: 0; padding: 0; margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-.menu label { position: relative; display: grid; justify-items: center; gap: 10px; padding: 18px 8px 14px; border-radius: 18px; background: var(--bg); font-weight: 600; text-align: center; cursor: pointer; transition: background .15s, color .15s; }
-.menu .glass { width: 52px; transition: transform .25s cubic-bezier(.2, .9, .3, 1.6); }
+.menu { border: 0; padding: 0; margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.menu label { position: relative; display: grid; justify-items: center; gap: 8px; padding: 14px 4px 12px; border-radius: 18px; background: var(--bg); font-weight: 600; text-align: center; cursor: pointer; transition: background .15s, color .15s; }
+.menu .glass { width: 44px; transition: transform .25s cubic-bezier(.2, .9, .3, 1.6); }
 .menu input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .menu label:has(:checked) { background: var(--ink); color: #fff; }
 .menu label:has(:checked) .rim { stroke: #fff; }
 .menu label:has(:checked) .glass { transform: translateY(-4px) scale(1.08); }
 .menu label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.extras { margin-top: 12px; display: grid; gap: 4px; }
+.extra { display: flex; align-items: center; gap: 10px; }
+.label { flex: 1; font-weight: 600; }
+.dot { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--ink); }
+.step { flex: none; width: 48px; height: 48px; border-radius: 14px; background: var(--bg); font-size: 1.5rem; font-weight: 600; line-height: 1; }
+.step:active { background: var(--line); }
+.step:disabled { opacity: .4; cursor: default; }
+.amount { width: 84px; text-align: center; color: var(--soft); font-variant-numeric: tabular-nums; }
+.on .amount, .amount b { color: var(--ink); }
+.amount b { font-weight: 700; font-size: 1.15rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 10px; background: var(--bg); font-size: .95rem; font-weight: 600; }
+.chip .dot { width: 14px; height: 14px; }
+
 .send { position: sticky; bottom: 0; padding: 14px 0 calc(18px + env(safe-area-inset-bottom)); background: var(--card); display: grid; justify-items: center; }
 .err { color: var(--err); font-weight: 600; text-align: center; }
 .err:not(:empty) { padding-bottom: 10px; }
