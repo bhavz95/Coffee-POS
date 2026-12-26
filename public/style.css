@@ -78,9 +78,6 @@ dialog[open] { animation: up .28s cubic-bezier(.2, .8, .2, 1); }
 .clear { min-height: 48px; padding: 0 16px; border-radius: 14px; background: var(--go); color: #fff; font-weight: 700; }
 .idle { display: grid; justify-items: center; gap: 14px; padding: 44px 0; color: var(--soft); font-weight: 600; }
 .idle .glass { width: 64px; }
-.pin { min-height: 100dvh; margin: 0 auto; max-width: 340px; padding: 0 20px; display: grid; align-content: center; justify-items: center; gap: 16px; }
-.pin .glass { width: 76px; margin-bottom: 8px; }
-.pin .field { flex: none; width: 100%; text-align: center; }
 
 .net { display: none; position: fixed; z-index: 2; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); padding: 8px 16px; border-radius: 12px; background: var(--err); color: #fff; font-weight: 600; font-size: .9rem; }
 .offline .net { display: block; }

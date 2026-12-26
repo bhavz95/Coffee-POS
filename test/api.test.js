@@ -1,27 +1,23 @@
 import assert from 'node:assert/strict';
 process.env.PORT = '3987';
 const { server } = await import('./dev.js');
-const call = async (path, method = 'GET', body, pin) => {
-  const r = await fetch(`http://localhost:3987/api/orders${path}`, { method, headers: pin ? { 'x-pin': pin } : {}, body: body && JSON.stringify(body) });
+const call = async (path, method = 'GET', body) => {
+  const r = await fetch(`http://localhost:3987/api/orders${path}`, { method, body: body && JSON.stringify(body) });
   return [r.status, await r.json()];
 };
-const P = '123456';
 assert.equal((await call('', 'POST', { name: ' ', drink: 'latte' }))[0], 400);
 assert.equal((await call('', 'POST', { name: 'A', drink: 'tea' }))[0], 400);
 const [s, o] = await call('', 'POST', { name: '  Maya  R ', drink: 'latte' });
 assert.equal(s, 201);
 assert.equal(o.name, 'Maya R');
 assert.deepEqual((await call(''))[1], { making: [o], ready: [] });
-assert.equal((await call('?all=1'))[0], 401);
-assert.equal((await call('', 'PATCH', { id: o.id, status: 'ready' }, 'nope'))[0], 401);
-assert.equal((await call('', 'PATCH', { id: o.id, status: 'ready' }, P))[0], 200);
+assert.equal((await call('?all=1'))[1].making[0].id, o.id);
+assert.equal((await call('', 'PATCH', { id: o.id, status: 'ready' }))[0], 200);
 assert.deepEqual((await call(''))[1], { making: [], ready: [o] });
-await call('', 'PATCH', { id: o.id, status: 'making' }, P);
+await call('', 'PATCH', { id: o.id, status: 'making' });
 assert.deepEqual((await call(''))[1], { making: [o], ready: [] });
-await call('', 'PATCH', { id: o.id, status: 'picked' }, P);
+await call('', 'PATCH', { id: o.id, status: 'picked' });
 assert.deepEqual((await call(''))[1], { making: [], ready: [] });
-assert.equal((await call('', 'PATCH', { id: o.id, status: 'ready' }, P))[0], 404);
-delete process.env.BARISTA_PIN;
-assert.equal((await call('?all=1'))[0], 401);
+assert.equal((await call('', 'PATCH', { id: o.id, status: 'ready' }))[0], 404);
 console.log('API tests pass');
 server.close();

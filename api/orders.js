@@ -1,4 +1,3 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
 import { db } from '../lib/db.js';
 import { MENU } from '../public/menu.js';
 
@@ -7,16 +6,6 @@ const MAX_OPEN = 100;
 
 const json = (body, status = 200, cache = 'no-store') =>
   Response.json(body, { status, headers: { 'Cache-Control': cache } });
-
-const hash = (s) => createHash('sha256').update(s).digest();
-
-async function isBarista(req) {
-  const pin = process.env.BARISTA_PIN;
-  if (!pin) return false; // locked until a PIN is set
-  const ok = timingSafeEqual(hash(req.headers.get('x-pin') || ''), hash(pin));
-  if (!ok) await new Promise((r) => setTimeout(r, 500));
-  return ok;
-}
 
 const guard = (fn) => async (req) => {
   try {
@@ -27,10 +16,9 @@ const guard = (fn) => async (req) => {
   }
 };
 
-// Everyone sees the board. ?all=1 needs the PIN and adds times.
+// The guest board. ?all=1 is the barista's view, with times.
 export const GET = guard(async (req) => {
   const all = new URL(req.url).searchParams.has('all');
-  if (all && !(await isBarista(req))) return json({ error: 'Wrong PIN' }, 401);
 
   const [values] = await db(['HVALS', 'orders']);
   const orders = values.map((v) => JSON.parse(v)).sort((a, b) => a.id - b.id);
@@ -65,7 +53,6 @@ export const POST = guard(async (req) => {
 });
 
 export const PATCH = guard(async (req) => {
-  if (!(await isBarista(req))) return json({ error: 'Wrong PIN' }, 401);
   const { id, status } = (await req.json().catch(() => null)) || {};
   if (!['making', 'ready', 'picked'].includes(status)) return json({ error: 'Bad status' }, 400);
 

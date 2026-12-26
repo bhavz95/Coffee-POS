@@ -2,7 +2,6 @@ import { $, api, drinks, el, glass, poll } from './shared.js';
 
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500l5.500 5.500L20 7"/></svg>';
 const UNDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
-let pin = localStorage.getItem('pin') || '';
 let top = null; // highest order number heard so far
 let refresh, audio;
 
@@ -32,7 +31,7 @@ function button(cls, label, html, id, status) {
   b.onclick = async () => {
     b.disabled = true;
     try {
-      await api('', { method: 'PATCH', headers: { 'x-pin': pin }, body: JSON.stringify({ id, status }) });
+      await api('', { method: 'PATCH', body: JSON.stringify({ id, status }) });
     } catch {
       b.disabled = false;
     }
@@ -52,16 +51,7 @@ function row(o, wait) {
 
 let last = '';
 async function load() {
-  let data;
-  try {
-    data = await api('?all=1', { headers: { 'x-pin': pin } });
-  } catch (e) {
-    if (e.status !== 401) throw e;
-    localStorage.removeItem('pin');
-    location.reload();
-    return;
-  }
-  const { making, ready, now } = data;
+  const { making, ready, now } = await api('?all=1');
   const max = Math.max(0, ...making.map((o) => o.id));
   if (top !== null && max > top) chime();
   top = Math.max(top ?? 0, max);
@@ -94,28 +84,9 @@ async function load() {
   $('#readyBox').hidden = !ready.length;
 }
 
-function start() {
-  $('#login').hidden = true;
-  $('#bar').hidden = false;
-  refresh = poll(load, 3000);
-}
+// Browsers allow sound only after a tap.
+addEventListener('pointerdown', () => {
+  try { (audio ??= new AudioContext()).resume(); } catch {}
+}, { once: true });
 
-if (pin) start();
-else {
-  $('#logo').append(glass('latte'));
-  $('#login').hidden = false;
-  $('#login').onsubmit = async (e) => {
-    e.preventDefault();
-    const tryPin = $('#pin').value.trim();
-    if (!tryPin) return;
-    try { audio ??= new AudioContext(); } catch {}
-    try {
-      await api('?all=1', { headers: { 'x-pin': tryPin } });
-      pin = tryPin;
-      localStorage.setItem('pin', pin);
-      start();
-    } catch (err) {
-      $('#err').textContent = err.status ? err.message : 'No connection';
-    }
-  };
-}
+refresh = poll(load, 3000);

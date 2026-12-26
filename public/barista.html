@@ -3,16 +3,10 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#dfe8ec"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><meta name="robots" content="noindex"><title>Barista</title></head>
 <body style="padding-bottom:0">
 <p class="net" role="status">Reconnecting</p>
-<form class="pin" id="login" hidden>
-  <span id="logo"></span>
-  <input class="field" id="pin" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN" autocomplete="current-password">
-  <p class="err" id="err" role="alert"></p>
-  <button class="big">Open</button>
-</form>
-<main class="bar" id="bar" hidden>
+<main class="bar" id="bar">
   <h1 class="sr">Barista</h1>
   <section class="making-list"><h2>To make <b id="nMaking"></b></h2><ul id="making"></ul></section>
-  <section class="ready" id="readyBox"><h2>Ready <b id="nReady"></b></h2><ul id="ready"></ul></section>
+  <section class="ready" id="readyBox" hidden><h2>Ready <b id="nReady"></b></h2><ul id="ready"></ul></section>
 </main>
 <script type="module" src="barista.js"></script>
 </body>

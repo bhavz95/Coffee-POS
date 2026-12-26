@@ -1,4 +1,4 @@
-// Local server with a throwaway in-memory database: npm run dev, then open localhost:3000 (PIN 123456)
+// Local server with a throwaway in-memory database: npm run dev, then open localhost:3000
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +8,6 @@ const root = fileURLToPath(new URL('../public', import.meta.url));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const port = Number(process.env.PORT || 3000);
 Object.assign(process.env, { KV_REST_API_URL: `http://localhost:${port}/_db`, KV_REST_API_TOKEN: 'dev' });
-process.env.BARISTA_PIN ??= '123456';
 const api = await import('../api/orders.js');
 
 const orders = new Map(), history = [];
