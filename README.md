@@ -6,7 +6,7 @@
 
 ## Speaker
 
-In the Android app, tap the speaker icon and pick a Google Home speaker or group on the same Wi-Fi. It says "Order for Maya ready" when an order is marked done, as long as the app is running.
+In the Android app, tap the speaker icon and pick a Google Home speaker or group on the same Wi-Fi. It says "Order for Maya ready" when an order is marked done, as long as the app is running. Music that was playing restarts afterwards if its app allows it.
 
 ## Vercel setup
 

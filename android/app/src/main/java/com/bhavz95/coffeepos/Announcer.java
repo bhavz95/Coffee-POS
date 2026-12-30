@@ -15,13 +15,16 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Says things out loud on the chosen speaker, one after another. */
 final class Announcer {
     private final Context context;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService line = Executors.newSingleThreadExecutor();
+    private final AtomicInteger waiting = new AtomicInteger();
     private TextToSpeech voice;
+    private Cast.Music music; // cut off by an announcement, to put back after the last one
 
     Announcer(Context c) {
         context = c.getApplicationContext();
@@ -40,6 +43,7 @@ final class Announcer {
 
     void say(String words) {
         if (chosen(context).isEmpty() || line.isShutdown()) return;
+        waiting.incrementAndGet();
         line.execute(() -> {
             try {
                 byte[] wav = Cast.padded(record(words), 500);
@@ -55,14 +59,32 @@ final class Announcer {
                 Thread.currentThread().interrupt();
             } catch (Exception e) {
                 Log.w("CoffeePOS", "Could not announce", e);
-                main.post(() -> Toast.makeText(context, "Speaker not reached", Toast.LENGTH_LONG).show());
+                toast("Speaker not reached");
             }
+            if (waiting.decrementAndGet() == 0) resume();
         });
+    }
+
+    private void resume() {
+        Cast.Music m = music;
+        music = null;
+        if (m == null || Thread.currentThread().isInterrupted()) return;
+        SharedPreferences p = MainActivity.prefs(context);
+        try {
+            Cast.resume(p.getString("speakerHost", ""), p.getInt("speakerPort", 8009), m);
+        } catch (Exception e) {
+            Log.w("CoffeePOS", "Could not restart the music in " + m.app, e);
+            toast("Music didn't restart");
+        }
+    }
+
+    private void toast(String text) {
+        main.post(() -> Toast.makeText(context, text, Toast.LENGTH_LONG).show());
     }
 
     private void cast(byte[] wav) throws Exception {
         SharedPreferences p = MainActivity.prefs(context);
-        Cast.play(p.getString("speakerHost", ""), p.getInt("speakerPort", 8009), wav);
+        Cast.play(p.getString("speakerHost", ""), p.getInt("speakerPort", 8009), wav, m -> music = m);
     }
 
     private void find() throws Exception {
