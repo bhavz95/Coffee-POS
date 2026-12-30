@@ -19,8 +19,11 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Shows the barista screen of the web app. New orders in the background come from OrderService. */
 public class MainActivity extends Activity {
@@ -43,6 +46,7 @@ public class MainActivity extends Activity {
         web.setVisibility(View.INVISIBLE);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
+        s.setUserAgentString(s.getUserAgentString() + " CoffeePOS/2"); // shows the speaker button
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
@@ -57,6 +61,10 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                if ("coffeepos".equals(r.getUrl().getScheme())) {
+                    pickSpeaker();
+                    return true;
+                }
                 String host = Uri.parse(prefs(MainActivity.this).getString("url", "")).getHost();
                 return !("https".equals(r.getUrl().getScheme()) && r.getUrl().getHost() != null
                         && r.getUrl().getHost().equalsIgnoreCase(host));
@@ -82,6 +90,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView v, String url) {
                 if (failed) return;
                 web.setVisibility(View.VISIBLE);
+                showSpeaker();
                 if (visible) startForegroundService(new Intent(MainActivity.this, OrderService.class));
             }
         });
@@ -123,6 +132,37 @@ public class MainActivity extends Activity {
                     web.post(this::open);
                 })
                 .create();
+        dialog.show();
+    }
+
+    private void showSpeaker() {
+        web.evaluateJavascript("document.body.classList.toggle('speaking', " + !Announcer.chosen(this).isEmpty() + ")", null);
+    }
+
+    private void pickSpeaker() {
+        if (isFinishing() || (dialog != null && dialog.isShowing())) return;
+        List<Speakers.Found> found = new ArrayList<>();
+        found.add(null);
+        ArrayAdapter<String> names = new ArrayAdapter<>(this, android.R.layout.simple_list_item_single_choice);
+        names.add("Off");
+        String now = Announcer.chosen(this);
+        dialog = new AlertDialog.Builder(this)
+                .setTitle("Speaker")
+                .setSingleChoiceItems(names, now.isEmpty() ? 0 : -1, (d, i) -> {
+                    Speakers.Found f = found.get(i);
+                    Announcer.choose(this, f);
+                    showSpeaker();
+                    if (f != null) startForegroundService(new Intent(this, OrderService.class).putExtra("say", "Coffee orders on"));
+                    d.dismiss();
+                })
+                .create();
+        Speakers search = new Speakers(this, f -> {
+            for (Speakers.Found old : found) if (old != null && old.id.equals(f.id)) return;
+            found.add(f);
+            names.add(f.name);
+            if (f.id.equals(now)) dialog.getListView().setItemChecked(found.size() - 1, true);
+        });
+        dialog.setOnDismissListener(d -> search.stop());
         dialog.show();
     }
 

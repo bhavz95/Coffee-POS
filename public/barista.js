@@ -90,4 +90,10 @@ addEventListener('pointerdown', () => {
   try { (audio ??= new AudioContext()).resume(); } catch {}
 }, { once: true });
 
+// The Android app can call out ready orders on a Google speaker.
+if (navigator.userAgent.includes('CoffeePOS')) {
+  $('#speaker').hidden = false;
+  $('#speaker').onclick = () => { location.href = 'coffeepos://speaker'; };
+}
+
 refresh = poll(load, 3000);

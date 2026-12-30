@@ -14,20 +14,25 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.HashSet;
+import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Checks for new orders while the app is in the background. Swipe the app away to stop it. */
+/** Alerts for new orders in the background, and calls out ready ones on the speaker. Swipe the app away to stop it. */
 public class OrderService extends Service {
     private static final int ONGOING = 1;
     private volatile boolean running;
     private Thread thread;
     private PowerManager.WakeLock lock;
     private NotificationManager notes;
+    private Announcer announcer;
+    private Set<String> called; // ready orders already called out
 
     @Override
     public void onCreate() {
         super.onCreate();
+        announcer = new Announcer(this);
         notes = getSystemService(NotificationManager.class);
         notes.createNotificationChannel(new NotificationChannel("status", "Listening", NotificationManager.IMPORTANCE_LOW));
         NotificationChannel orders = new NotificationChannel("orders", "New orders", NotificationManager.IMPORTANCE_HIGH);
@@ -42,6 +47,7 @@ public class OrderService extends Service {
         Notification n = note("status", "Taking orders", null).setOngoing(true).build();
         if (Build.VERSION.SDK_INT >= 34) startForeground(ONGOING, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         else startForeground(ONGOING, n);
+        if (intent != null && intent.hasExtra("say")) announcer.say(intent.getStringExtra("say"));
         if (thread == null) {
             running = true;
             thread = new Thread(this::watch, "orders");
@@ -54,7 +60,9 @@ public class OrderService extends Service {
         long top = -1;
         while (running) {
             try {
-                JSONArray making = fetch().getJSONArray("making");
+                JSONObject data = fetch();
+                JSONArray making = data.getJSONArray("making");
+                callOut(making, data.getJSONArray("ready"));
                 long max = Math.max(top, 0);
                 for (int i = 0; i < making.length(); i++) {
                     JSONObject o = making.getJSONObject(i);
@@ -71,10 +79,20 @@ public class OrderService extends Service {
                 // Offline: try again on the next pass.
             }
             try {
-                Thread.sleep(5000);
+                Thread.sleep(3000);
             } catch (InterruptedException e) {
                 return;
             }
+        }
+    }
+
+    private void callOut(JSONArray making, JSONArray ready) throws Exception {
+        boolean first = called == null; // orders ready before the app opened stay quiet
+        if (first) called = new HashSet<>();
+        for (int i = 0; i < making.length(); i++) called.remove(making.getJSONObject(i).getString("uid"));
+        for (int i = ready.length() - 1; i >= 0; i--) { // newest is listed first
+            JSONObject o = ready.getJSONObject(i);
+            if (called.add(o.getString("uid")) && !first) announcer.say("Order for " + o.getString("name") + " ready");
         }
     }
 
@@ -114,6 +132,7 @@ public class OrderService extends Service {
     public void onDestroy() {
         running = false;
         if (thread != null) thread.interrupt();
+        announcer.close();
         if (lock.isHeld()) lock.release();
         super.onDestroy();
     }
