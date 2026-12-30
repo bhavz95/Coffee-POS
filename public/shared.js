@@ -1,4 +1,4 @@
-import { MENU } from './menu.js';
+import { amount, EXTRAS, MENU } from './menu.js';
 
 export const drinks = Object.fromEntries(MENU.map((d) => [d.id, d]));
 export const $ = (s) => document.querySelector(s);
@@ -14,6 +14,27 @@ export function dot(x) {
   const n = el('i', 'dot');
   n.style.background = x.color;
   return n;
+}
+
+// Sweeteners: colored dots with amounts, or spelled out in full.
+export function chips(o, full) {
+  const box = el('span', 'chips');
+  for (const x of EXTRAS) {
+    const n = o.extras?.[x.id];
+    if (!n) continue;
+    const chip = el('span', 'chip');
+    chip.append(dot(x), full ? amount(x, n) : `${n}`);
+    if (!full) { chip.setAttribute('role', 'img'); chip.setAttribute('aria-label', amount(x, n)); }
+    box.append(chip);
+  }
+  return box;
+}
+
+// Reloads the page once the site has been updated, unless someone is mid-order.
+let version;
+export function keepFresh(v) {
+  version ??= v;
+  if (v !== version && !document.querySelector('dialog[open]')) location.reload();
 }
 
 export function who(o) {

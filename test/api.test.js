@@ -34,6 +34,9 @@ assert.equal((await call('', 'PATCH', { uid, status: 'ready' }))[0], 404);
 await call('', 'POST', { name: 'X', drink: 'latte', extras: { sugar: 1.5, vanilla: 99, lavender: -1, rum: 2 } });
 const x = (await call('?all=1'))[1].making[0];
 assert.deepEqual(x.extras, { sugar: 1.5, vanilla: 6 });
+const g = (await call(''))[1].making[0];
+assert.deepEqual(g.extras, x.extras);
+assert.equal(g.text, 'Latte, 1.5 tsp sugar, 6 pumps vanilla');
 await call('', 'PATCH', { uid: x.uid, status: 'picked' });
 
 // 20 at once: every order kept, numbers 3 to 22

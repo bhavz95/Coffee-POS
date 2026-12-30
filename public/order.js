@@ -1,5 +1,5 @@
 import { EXTRAS, MENU } from './menu.js';
-import { $, api, dot, drinks, el, glass, poll, who } from './shared.js';
+import { $, api, chips, dot, drinks, el, glass, keepFresh, poll, who } from './shared.js';
 
 const seen = new Set();
 let last = '', first = true;
@@ -11,7 +11,7 @@ function draw(list, orders, key) {
     if (!first && !seen.has(tag)) li.classList.add('new');
     seen.add(tag);
     const text = el('div');
-    text.append(who(o), el('span', 'what', drinks[o.drink]?.name ?? o.drink));
+    text.append(who(o), el('span', 'what', drinks[o.drink]?.name ?? o.drink), chips(o));
     li.append(glass(o.drink), text);
     return li;
   }));
@@ -21,6 +21,7 @@ let fresh = false;
 const refresh = poll(async () => {
   const data = await api(fresh ? `?t=${Date.now()}` : '');
   fresh = false;
+  keepFresh(data.v);
   const now = JSON.stringify(data);
   if (now === last) return;
   last = now;

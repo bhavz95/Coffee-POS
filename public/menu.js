@@ -13,6 +13,9 @@ export const MENU = [
 ];
 
 // Sweeteners and flavors, chosen in steps of 0.5 up to max.
+// "1.5 pumps vanilla"
+export const amount = (x, n) => `${n} ${n > 1 ? x.units : x.unit} ${x.name.toLowerCase()}`;
+
 export const EXTRAS = [
   { id: 'sugar', name: 'Sugar', unit: 'tsp', units: 'tsp', max: 6, color: '#ffffff' },
   { id: 'vanilla', name: 'Vanilla', unit: 'pump', units: 'pumps', max: 6, color: '#f0c95a' },

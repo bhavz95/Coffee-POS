@@ -69,7 +69,9 @@ dialog[open] { animation: up .28s cubic-bezier(.2, .8, .2, 1); }
 .on .amount, .amount b { color: var(--ink); }
 .amount b { font-weight: 700; font-size: 1.15rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chips:empty { display: none; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 10px; background: var(--bg); font-size: .95rem; font-weight: 600; }
+.col .chip, .ready .chip { padding: 0 4px 0 0; background: none; gap: 5px; }
 .chip .dot { width: 14px; height: 14px; }
 
 .send { position: sticky; bottom: 0; padding: 14px 0 calc(18px + env(safe-area-inset-bottom)); background: var(--card); display: grid; justify-items: center; }
