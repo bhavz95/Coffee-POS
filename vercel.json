@@ -3,7 +3,7 @@
   "functions": {
     "api/say.js": {
       "maxDuration": 60,
-      "includeFiles": "{voice/**,node_modules/sherpa-onnx-linux-x64/**}"
+      "includeFiles": "{voice/**,node_modules/sherpa-onnx-*/**}"
     }
   }
 }

@@ -15,6 +15,6 @@ async function say(name) {
     return new Response(wav, { headers: { 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error(e);
-    return Response.json({ error: 'No voice' }, { status: 500 });
+    return Response.json({ error: 'No voice', why: String(e.message).slice(0, 300) }, { status: 500 });
   }
 }
