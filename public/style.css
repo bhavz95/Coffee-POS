@@ -3,7 +3,7 @@
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 html { background: var(--bg); color: var(--ink); font: 500 17px/1.3 Onest, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
-body { min-height: 100dvh; padding: env(safe-area-inset-top) 0 calc(112px + env(safe-area-inset-bottom)); }
+body { min-height: 100vh; min-height: 100dvh; padding-top: env(safe-area-inset-top); }
 button, input { font: inherit; color: inherit; }
 button { border: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
@@ -14,36 +14,30 @@ h2 b { font-weight: 600; color: var(--soft); font-variant-numeric: tabular-nums;
 .glass svg { display: block; width: 100%; overflow: visible; }
 .rim { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
 
-/* Board */
-.board { display: grid; grid-template-columns: 1fr 1fr; min-height: 100dvh; margin-bottom: calc(-112px - env(safe-area-inset-bottom)); }
-.col { padding: 22px 14px 130px; min-width: 0; }
-.col.ready { background: var(--go-bg); }
-.col.ready h2, .col.ready h2 b { color: var(--go); }
-.col ul { list-style: none; padding: 0; margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 4px 20px; }
-.ticket { display: flex; align-items: center; gap: 12px; padding: 10px 0; min-width: 0; }
-.ticket div { min-width: 0; }
-.who { display: block; font-weight: 700; font-size: 1.15rem; line-height: 1.15; overflow-wrap: anywhere; }
+/* Ticket text, shared by every screen */
+.who { display: block; font-weight: 700; font-size: 1.15rem; line-height: 1.15; overflow-wrap: break-word; overflow-wrap: anywhere; }
 .num { color: var(--soft); font-variant-numeric: tabular-nums; }
 .ready .num { color: var(--go); }
 .what { display: block; color: var(--soft); font-size: .9rem; margin-top: 2px; }
 .ready .what { color: #2c5c48; }
-.new { animation: in .45s cubic-bezier(.2, .9, .3, 1.2); }
-.making .fill { animation: pour 3.2s ease-in-out infinite; }
-@keyframes in { from { opacity: 0; transform: translateY(14px) scale(.96); } }
-@keyframes pour { 0% { transform: translateY(46px); } 55%, 90% { transform: none; } 100% { transform: translateY(46px); } }
-
-.dock { position: fixed; inset: auto 0 0; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); display: grid; justify-items: center; pointer-events: none; }
-.big { pointer-events: auto; width: 100%; max-width: 420px; min-height: 60px; border-radius: 18px; background: var(--ink); color: #fff; font-weight: 700; font-size: 1.15rem; transition: transform .12s; }
+.big { display: grid; place-items: center; width: 100%; max-width: 420px; min-height: 60px; border-radius: 18px; background: var(--ink); color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; transition: transform .12s; }
 .big:active { transform: scale(.97); }
 .big:disabled { opacity: .45; cursor: default; }
 
-/* Order sheet */
-dialog { border: 0; padding: 0; width: 100%; max-width: 620px; height: 100dvh; max-height: 100dvh; margin: 0 auto; background: var(--card); color: var(--ink); }
-dialog::backdrop { background: rgb(16 36 45 / .55); }
-dialog[open] { animation: up .28s cubic-bezier(.2, .8, .2, 1); }
+/* Order page */
+.order { background: var(--card); padding-bottom: 0; }
+.sheet, .thanks { max-width: 620px; margin: 0 auto; }
+.thanks { min-height: 100vh; min-height: 100dvh; padding: 24px 18px; display: grid; align-content: center; justify-items: center; gap: 12px; animation: up .35s cubic-bezier(.2, .8, .2, 1); }
+.thanks #ticket { display: grid; justify-items: center; text-align: center; margin-bottom: 28px; }
+.thanks .glass { width: 110px; margin-bottom: 20px; }
+.thanks .who { font-size: 2rem; }
+.thanks .what { font-size: 1.15rem; margin-top: 6px; }
+.thanks .chips { justify-content: center; margin-top: 14px; }
+.thanks .fill { animation: rise 1.1s cubic-bezier(.3, .7, .3, 1) .1s backwards; }
+.plain { background: var(--bg); color: var(--ink); }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
-@media (min-width: 700px) { dialog { height: auto; max-height: 92dvh; margin: auto; border-radius: 26px; } }
-.sheet { padding: calc(16px + env(safe-area-inset-top)) 18px 0; }
+@keyframes rise { from { transform: translateY(46px); } }
+.sheet { padding: 16px 18px 0; }
 .top { display: flex; gap: 10px; align-items: center; }
 .field { flex: 1; min-width: 0; height: 58px; padding: 0 16px; border: 2px solid var(--line); border-radius: 16px; background: #fff; font-size: 1.2rem; font-weight: 600; }
 .field::placeholder { color: #61757f; }
@@ -71,7 +65,7 @@ dialog[open] { animation: up .28s cubic-bezier(.2, .8, .2, 1); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .chips:empty { display: none; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 10px; background: var(--bg); font-size: .95rem; font-weight: 600; }
-.col .chip, .ready .chip { padding: 0 4px 0 0; background: none; gap: 5px; }
+.ready .chip { padding: 0 4px 0 0; background: none; gap: 5px; }
 .chip .dot { width: 14px; height: 14px; }
 
 .send { position: sticky; bottom: 0; padding: 14px 0 calc(18px + env(safe-area-inset-bottom)); background: var(--card); display: grid; justify-items: center; }
@@ -104,11 +98,4 @@ dialog[open] { animation: up .28s cubic-bezier(.2, .8, .2, 1); }
 .net { display: none; position: fixed; z-index: 2; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); padding: 8px 16px; border-radius: 12px; background: var(--err); color: #fff; font-weight: 600; font-size: .9rem; }
 .offline .net { display: block; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@media (min-width: 900px) {
-  .col { padding: 36px 36px 130px; }
-  .col h2 { font-size: 1.5rem; }
-  .col .glass { width: 56px; }
-  .col .who { font-size: 1.6rem; }
-  .col .what { font-size: 1.05rem; }
-}
-@media (prefers-reduced-motion: reduce) { *, ::backdrop { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -1,36 +1,5 @@
 import { EXTRAS, MENU } from './menu.js';
-import { $, api, chips, dot, drinks, el, glass, keepFresh, poll, who } from './shared.js';
-
-const seen = new Set();
-let last = '', first = true;
-
-function draw(list, orders, key) {
-  list.replaceChildren(...orders.map((o) => {
-    const li = el('li', 'ticket');
-    const tag = key + o.uid;
-    if (!first && !seen.has(tag)) li.classList.add('new');
-    seen.add(tag);
-    const text = el('div');
-    text.append(who(o), el('span', 'what', drinks[o.drink]?.name ?? o.drink), chips(o));
-    li.append(glass(o.drink), text);
-    return li;
-  }));
-}
-
-let fresh = false;
-const refresh = poll(async () => {
-  const data = await api(fresh ? `?t=${Date.now()}` : '');
-  fresh = false;
-  keepFresh(data.v);
-  const now = JSON.stringify(data);
-  if (now === last) return;
-  last = now;
-  draw($('#making'), data.making, 'm');
-  draw($('#ready'), data.ready, 'r');
-  $('#nMaking').textContent = data.making.length || '';
-  $('#nReady').textContent = data.ready.length || '';
-  first = false;
-}, 4000);
+import { $, api, chips, dot, drinkName, el, glass, who } from './shared.js';
 
 for (const d of MENU) {
   const label = el('label');
@@ -64,17 +33,17 @@ const steppers = EXTRAS.map((x) => {
   return show;
 });
 
-const sheet = $('#sheet');
-$('#open').onclick = () => {
+function start() {
   $('#form').reset();
   extras = {};
   steppers.forEach((show) => show());
   $('#err').textContent = '';
-  sheet.showModal();
-  sheet.scrollTop = 0;
-  $('#name').focus();
-};
-$('#close').onclick = () => sheet.close();
+  $('#done').hidden = true;
+  $('#form').hidden = false;
+  scrollTo(0, 0);
+}
+$('#again').onclick = () => { start(); $('#name').focus(); };
+start();
 $('#form').oninput = () => { $('#err').textContent = ''; };
 $('#name').onkeydown = (e) => {
   if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
@@ -89,10 +58,11 @@ $('#form').onsubmit = async (e) => {
   if (!drink) return;
   $('#send').disabled = true;
   try {
-    await api('', { method: 'POST', body: JSON.stringify({ name, drink, extras }) });
-    sheet.close();
-    fresh = true;
-    refresh();
+    const o = { ...(await api('', { method: 'POST', body: JSON.stringify({ name, drink, extras }) })), extras };
+    $('#ticket').replaceChildren(glass(o.drink), who(o), el('span', 'what', drinkName(o.drink)), chips(o, true));
+    $('#form').hidden = true;
+    $('#done').hidden = false;
+    scrollTo(0, 0);
   } catch (err) {
     $('#err').textContent = err.status ? err.message : 'No connection';
   }

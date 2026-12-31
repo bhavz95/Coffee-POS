@@ -1,6 +1,8 @@
+// The board runs in older TV browsers, so this file and display.js avoid newer syntax (?. ?? replaceChildren).
 import { amount, EXTRAS, MENU } from './menu.js';
 
-export const drinks = Object.fromEntries(MENU.map((d) => [d.id, d]));
+export const drinks = MENU.reduce((all, d) => { all[d.id] = d; return all; }, {});
+export const drinkName = (id) => (drinks[id] ? drinks[id].name : id);
 export const $ = (s) => document.querySelector(s);
 
 export function el(tag, cls, text) {
@@ -20,7 +22,7 @@ export function dot(x) {
 export function chips(o, full) {
   const box = el('span', 'chips');
   for (const x of EXTRAS) {
-    const n = o.extras?.[x.id];
+    const n = o.extras && o.extras[x.id];
     if (!n) continue;
     const chip = el('span', 'chip');
     chip.append(dot(x), full ? amount(x, n) : `${n}`);
@@ -30,11 +32,11 @@ export function chips(o, full) {
   return box;
 }
 
-// Reloads the page once the site has been updated, unless someone is mid-order.
+// Reloads the page once the site has been updated.
 let version;
 export function keepFresh(v) {
-  version ??= v;
-  if (v !== version && !document.querySelector('dialog[open]')) location.reload();
+  version = version || v;
+  if (v !== version) location.reload();
 }
 
 export function who(o) {
@@ -48,7 +50,7 @@ let uid = 0;
 export function glass(id) {
   const c = `g${++uid}`;
   let y = 53;
-  const layers = (drinks[id]?.layers || []).map(([fill, share]) => {
+  const layers = (drinks[id] ? drinks[id].layers : []).map(([fill, share]) => {
     const h = share * 46;
     y -= h;
     return `<rect x="0" y="${y.toFixed(2)}" width="44" height="${(h + 0.4).toFixed(2)}" fill="${fill}"/>`;
@@ -59,14 +61,21 @@ export function glass(id) {
 }
 
 export async function api(path = '', options = {}) {
-  const res = await fetch(`/api/orders${path}`, { ...options, signal: AbortSignal.timeout(10000) });
-  const data = await res.json().catch(() => ({}));
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 10000);
+  let res, data;
+  try {
+    res = await fetch(`/api/orders${path}`, { ...options, signal: stop.signal });
+    data = await res.json().catch(() => ({}));
+  } finally {
+    clearTimeout(timer);
+  }
   if (!res.ok) throw Object.assign(new Error(data.error || 'Try again'), { status: res.status });
   return data;
 }
 
-// Polls while the page is visible, one request at a time.
-export function poll(fn, ms) {
+// Polls one request at a time, and only while the page is visible unless told otherwise.
+export function poll(fn, ms, always) {
   let busy = false, again = false;
   const run = async () => {
     if (busy) { again = true; return; }
@@ -80,7 +89,7 @@ export function poll(fn, ms) {
     busy = false;
     if (again) { again = false; run(); }
   };
-  const tick = () => { if (!document.hidden) run(); };
+  const tick = () => { if (always || !document.hidden) run(); };
   setInterval(tick, ms);
   document.addEventListener('visibilitychange', tick);
   run();

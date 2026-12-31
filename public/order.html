@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#dfe8ec"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><title>Order coffee</title></head>
+<body class="order">
+<form class="sheet" id="form" novalidate>
+  <h1 class="sr">Order coffee</h1>
+  <div class="top"><input class="field" id="name" placeholder="Your name" aria-label="Your name" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="done"></div>
+  <fieldset class="menu" id="menu"><legend class="sr">Coffee</legend></fieldset>
+  <div class="extras" id="extras"></div>
+  <div class="send"><p class="err" id="err" role="alert"></p><button class="big" id="send">Order</button></div>
+</form>
+<main class="thanks" id="done" hidden>
+  <div id="ticket" role="status"></div>
+  <a class="big" href="/">See orders</a>
+  <button class="big plain" id="again">Order another</button>
+</main>
+<script type="module" src="order.js"></script>
+</body>
+</html>

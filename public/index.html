@@ -1,25 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#dfe8ec"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><title>Coffee</title></head>
-<body>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#dfe8ec"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="display.css"><title>Coffee</title></head>
+<body class="display">
 <p class="net" role="status">Reconnecting</p>
-<main class="board">
+<main class="board" id="board">
   <h1 class="sr">Coffee orders</h1>
   <section class="col making"><h2>Making <b id="nMaking"></b></h2><ul id="making"></ul></section>
   <section class="col ready" aria-live="polite"><h2>Ready <b id="nReady"></b></h2><ul id="ready"></ul></section>
 </main>
-<div class="dock"><button class="big" id="open">New order</button></div>
-<dialog id="sheet" aria-label="New order">
-  <form class="sheet" id="form" novalidate>
-    <div class="top">
-      <input class="field" id="name" placeholder="Your name" aria-label="Your name" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="done">
-      <button type="button" class="icon" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    </div>
-    <fieldset class="menu" id="menu"><legend class="sr">Coffee</legend></fieldset>
-    <div class="extras" id="extras"></div>
-    <div class="send"><p class="err" id="err" role="alert"></p><button class="big" id="send">Order</button></div>
-  </form>
-</dialog>
-<script type="module" src="order.js"></script>
+<aside class="rail">
+  <a class="go" href="/order"><span id="qr"></span><span class="go-text">Order</span></a>
+  <button class="sound" id="sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path class="waves" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.200a8.200 8.200 0 0 1 0 11.600"/><path class="mute" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg><span class="hint">Turn on sound</span></button>
+</aside>
+<script type="module" src="display.js"></script>
 </body>
 </html>

@@ -1,10 +1,11 @@
 # Coffee POS
 
-- `/` guests order and watch the board
+- `/` the board, for a TV: what's being made and ready, with a chime and voice (press the sound button once)
+- `/order` guests order; the board shows a QR code for it
 - `/barista` you mark orders done
 - Android app: the barista screen, plus alerts for new orders. [Download the APK](https://github.com/bhavz95/Coffee-POS/releases/latest/download/coffee-pos.apk)
 
-## Speaker
+## Google speaker (optional)
 
 In the Android app, tap the speaker icon and pick a Google Home speaker or group on the same Wi-Fi. It says "Order for Maya ready" when an order is marked done, as long as the app is running. Music that was playing restarts afterwards if its app allows it.
 
