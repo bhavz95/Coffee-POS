@@ -1,7 +1,7 @@
-/* The board: phones get two columns and a bottom bar, TVs get a side rail with a QR code.
+/* The board: phones get two columns and an icon for the sound, TVs get bigger type.
    Spacing uses margins, not flex gap, for older TV browsers. */
 .board { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; min-height: 100dvh; }
-.col { --s: 1; padding: 22px 14px 130px; min-width: 0; }
+.col { --s: 1; padding: 22px 14px 40px; min-width: 0; }
 .col.ready { background: var(--go-bg); }
 .col.ready h2, .col.ready h2 b { color: var(--go); }
 .col h2 b { margin-left: .1em; }
@@ -12,27 +12,23 @@
 .col .chip { padding: 0; margin: 2px 9px 0 0; gap: 0; background: none; }
 .col .dot { margin-right: 5px; }
 .new { animation: in .45s cubic-bezier(.2, .9, .3, 1.2); }
-.making .fill { animation: pour 3.2s ease-in-out infinite; }
 @keyframes in { from { opacity: 0; transform: translateY(14px) scale(.96); } }
-@keyframes pour { 0% { transform: translateY(46px); } 55%, 90% { transform: none; } 100% { transform: translateY(46px); } }
 
 /* The order being called out */
 .calling { background: var(--go); }
 .calling .who, .calling .num, .calling .what, .calling .chip { color: #fff; }
 .calling .rim, .calling .dot { stroke: #fff; border-color: #fff; }
 
-.rail { position: fixed; left: 0; right: 0; bottom: 0; display: flex; padding: 16px 16px 18px; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
-.go { flex: 1; display: grid; place-items: center; min-height: 60px; border-radius: 18px; background: var(--ink); color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
-#qr, .hint { display: none; }
-.sound { flex: none; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; margin-left: 10px; border-radius: 18px; background: var(--card); color: var(--soft); }
+.sound { position: absolute; top: 8px; right: 6px; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; color: var(--soft); }
 .sound svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.hint { display: none; }
 .waves, .loud .mute { display: none; }
 .loud .waves { display: inline; }
 .loud .sound { color: var(--go); }
 
 @media (min-width: 900px) {
   html { font-size: 1.45vw; }
-  .display { display: grid; grid-template-columns: 1fr 15rem; height: 100vh; padding: 0; overflow: hidden; }
+  .display { height: 100vh; padding: 0; overflow: hidden; }
   .board { min-height: 0; height: 100vh; }
   .col { height: 100vh; padding: 1.8rem 1.8rem 1rem; overflow: hidden; }
   .col h2 { font-size: 1.7rem; }
@@ -44,14 +40,11 @@
   .col .what { font-size: calc(1.1rem * var(--s)); }
   .col .chip { font-size: calc(1rem * var(--s)); }
   .col .dot { width: .8em; height: .8em; }
-  .rail { position: static; flex-direction: column; align-items: center; justify-content: space-between; padding: 1.8rem 1.5rem; background: var(--ink); }
-  .go { flex: none; min-height: 0; width: 100%; font-size: 1.7rem; background: none; }
-  #qr { display: block; width: 100%; padding: .9rem; margin-bottom: .8rem; border-radius: 1.1rem; background: #fff; }
-  #qr svg { display: block; width: 100%; height: auto; }
-  .sound { width: 100%; height: auto; min-height: 5rem; margin: 0; padding: 1rem; flex-direction: column; border-radius: 1.1rem; background: #fff; color: var(--ink); font-weight: 700; font-size: 1.1rem; }
-  .sound svg { width: 2.4rem; height: 2.4rem; }
-  .hint { display: block; margin-top: .4rem; }
-  .loud .sound { background: none; color: #8fd6b2; }
+  .sound { top: 1.2rem; right: 1.4rem; width: auto; height: auto; padding: .7rem 1.1rem; border-radius: 1rem; background: var(--ink); color: #fff; font-weight: 700; font-size: 1.1rem; }
+  .sound svg { width: 1.8rem; height: 1.8rem; }
+  .hint { display: block; margin-left: .6rem; }
+  .loud .sound { background: none; color: var(--go); }
   .loud .hint { display: none; }
-  .rail a:focus, .rail button:focus { outline: .25rem solid #8fd6b2; outline-offset: .25rem; }
+  .sound:focus { outline: .25rem solid var(--ink); outline-offset: .25rem; }
+  .loud .sound:focus { outline: 0; }
 }

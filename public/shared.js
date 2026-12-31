@@ -45,19 +45,28 @@ export function who(o) {
   return n;
 }
 
-let uid = 0;
-// The glass shows what is really in the drink.
+// The glass shows what is really in the drink. Plain shapes only: TV browsers smear clipped or animated ones.
 export function glass(id) {
-  const c = `g${++uid}`;
+  const side = (y) => 5 + ((y - 5) * 4) / 45; // the walls lean in
+  const from = (y, fill, more = '') => {
+    const x = side(y).toFixed(2), w = (44 - side(y)).toFixed(2);
+    return `<path d="M${x} ${y.toFixed(2)}H${w}L35 50a4 4 0 0 1-4 3.500H13A4 4 0 0 1 9 50z" fill="${fill}"${more}/>`;
+  };
+  // Each layer reaches the bottom, and the ones below are painted over it.
   let y = 53;
-  const layers = (drinks[id] ? drinks[id].layers : []).map(([fill, share]) => {
-    const h = share * 46;
-    y -= h;
-    return `<rect x="0" y="${y.toFixed(2)}" width="44" height="${(h + 0.4).toFixed(2)}" fill="${fill}"/>`;
-  });
+  const layers = (drinks[id] ? drinks[id].layers : []).map(([fill, share]) => from(Math.min(49.9, (y -= share * 46)), fill));
   const span = el('span', 'glass');
-  span.innerHTML = `<svg viewBox="0 0 44 58" aria-hidden="true"><clipPath id="${c}"><path d="M5 5h34l-4 45a4 4 0 0 1-4 3.500H13A4 4 0 0 1 9 50z"/></clipPath><g clip-path="url(#${c})"><rect width="44" height="58" fill="#fff" opacity=".6"/><g class="fill">${layers.join('')}</g></g><path class="rim" d="M4 4h36l-4.200 46.300A5 5 0 0 1 30.800 55H13.200a5 5 0 0 1-5-4.700z"/></svg>`;
+  span.innerHTML = `<svg viewBox="0 0 44 58" aria-hidden="true">${from(5, '#fff', ' opacity=".6"')}${layers.reverse().join('')}<path class="rim" d="M4 4h36l-4.200 46.300A5 5 0 0 1 30.800 55H13.200a5 5 0 0 1-5-4.700z"/></svg>`;
   return span;
+}
+
+// Keeps the screen from sleeping.
+export function stayAwake() {
+  const ask = () => {
+    if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').catch(() => {});
+  };
+  document.addEventListener('visibilitychange', ask);
+  ask();
 }
 
 export async function api(path = '', options = {}) {

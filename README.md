@@ -1,7 +1,7 @@
 # Coffee POS
 
 - `/` the board, for a TV: what's being made and ready, with a chime and voice (press the sound button once)
-- `/order` guests order; the board shows a QR code for it
+- `/order` guests order, on a shared tablet or their phones
 - `/barista` you mark orders done
 - Android app: the barista screen, plus alerts for new orders. [Download the APK](https://github.com/bhavz95/Coffee-POS/releases/latest/download/coffee-pos.apk)
 
@@ -14,4 +14,4 @@ In the Android app, tap the speaker icon and pick a Google Home speaker or group
 Import this repo. Nothing else to add: orders are kept in Vercel's built-in cache.
 If the site asks guests to log in, turn off Settings → Deployment Protection.
 
-Change the drinks and sweeteners in `public/menu.js`. Try it locally with `npm run dev`. Orders clear, and numbers restart at 1, after a day without changes.
+Change the board's voice at the top of `lib/voice.js`. Change the drinks and sweeteners in `public/menu.js`. Try it locally with `npm run dev`. Orders clear, and numbers restart at 1, after a day without changes.

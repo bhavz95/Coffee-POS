@@ -1,9 +1,9 @@
-import { $, api, chips, drinkName, el, glass, keepFresh, poll, who } from './shared.js';
-import { announce, isOn, toggle } from './sound.js';
+import { $, api, chips, drinkName, el, glass, keepFresh, poll, stayAwake, who } from './shared.js';
+import { announce, isOn, prepare, toggle } from './sound.js';
 
 const seen = new Set();
 let called = null; // ready orders already called out
-let last = '', first = true;
+let last = '', first = true, making = [];
 
 function draw(list, orders, key) {
   while (list.firstChild) list.removeChild(list.firstChild);
@@ -34,12 +34,15 @@ function fit() {
 function callOut({ making, ready }) {
   const quiet = called === null; // orders ready before the page opened stay quiet
   if (quiet) called = new Set();
-  making.forEach((o) => called.delete(o.uid));
+  making.forEach((o) => {
+    called.delete(o.uid);
+    prepare(o.name);
+  });
   ready.slice().reverse().forEach((o) => {
     if (called.has(o.uid)) return;
     called.add(o.uid);
     if (quiet) return;
-    announce(`Order for ${o.name} ready`, (on) => {
+    announce(o.name, (on) => {
       const li = document.getElementById(`r${o.uid}`);
       if (li) li.classList.toggle('calling', on);
     });
@@ -57,6 +60,7 @@ poll(async () => {
   $('#nMaking').textContent = data.making.length || '';
   $('#nReady').textContent = data.ready.length || '';
   fit();
+  making = data.making;
   callOut(data);
   first = false;
 }, 3000, true);
@@ -66,21 +70,10 @@ if (document.fonts) document.fonts.ready.then(fit);
 // Browsers stay silent until someone presses something, so the sound needs one press.
 $('#sound').onclick = () => {
   const on = toggle();
+  making.forEach((o) => prepare(o.name));
   document.body.classList.toggle('loud', on);
   $('#sound').setAttribute('aria-pressed', String(on));
 };
 
 if (matchMedia('(min-width: 900px)').matches) $('#sound').focus();
-import('./qrcode.js').then(({ default: qrcode }) => {
-  const qr = qrcode(0, 'M');
-  qr.addData(`${location.origin}/order`);
-  qr.make();
-  $('#qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-});
-
-// Keep the screen from sleeping.
-const stayAwake = () => {
-  if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').catch(() => {});
-};
-document.addEventListener('visibilitychange', stayAwake);
 stayAwake();

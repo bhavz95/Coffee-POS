@@ -1,5 +1,5 @@
 import { EXTRAS, MENU } from './menu.js';
-import { $, api, chips, dot, drinkName, el, glass, who } from './shared.js';
+import { $, api, chips, dot, drinkName, el, glass, keepFresh, stayAwake, who } from './shared.js';
 
 for (const d of MENU) {
   const label = el('label');
@@ -33,7 +33,9 @@ const steppers = EXTRAS.map((x) => {
   return show;
 });
 
+let back;
 function start() {
+  clearTimeout(back);
   $('#form').reset();
   extras = {};
   steppers.forEach((show) => show());
@@ -42,8 +44,9 @@ function start() {
   $('#form').hidden = false;
   scrollTo(0, 0);
 }
-$('#again').onclick = () => { start(); $('#name').focus(); };
+$('#again').onclick = start;
 start();
+stayAwake();
 $('#form').oninput = () => { $('#err').textContent = ''; };
 $('#name').onkeydown = (e) => {
   if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
@@ -63,6 +66,11 @@ $('#form').onsubmit = async (e) => {
     $('#form').hidden = true;
     $('#done').hidden = false;
     scrollTo(0, 0);
+    // On a shared tablet, clear the screen for the next guest.
+    back = setTimeout(() => {
+      start();
+      api().then((d) => keepFresh(d.v)).catch(() => {});
+    }, 8000);
   } catch (err) {
     $('#err').textContent = err.status ? err.message : 'No connection';
   }
