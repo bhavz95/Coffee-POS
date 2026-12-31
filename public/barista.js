@@ -1,4 +1,5 @@
-import { $, api, chips, drinks, el, glass, keepFresh, poll, who } from './shared.js';
+import { loadMenu } from './menu.js';
+import { $, api, chips, el, glass, keepFresh, poll, who } from './shared.js';
 
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500l5.500 5.500L20 7"/></svg>';
 const UNDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
@@ -43,10 +44,9 @@ function button(cls, label, html, uid, status) {
 function row(o, wait) {
   const li = el('li', 'row');
   const text = el('div');
-  const drink = drinks[o.drink]?.name ?? o.drink;
-  text.append(who(o), el('span', 'what', wait ? `${drink}, ${wait} min` : drink));
+  text.append(who(o), el('span', 'what', wait ? `${o.label}, ${wait} min` : o.label));
   text.append(chips(o, wait !== undefined));
-  li.append(glass(o.drink), text);
+  li.append(glass(o.layers), text);
   return li;
 }
 
@@ -69,7 +69,7 @@ async function load() {
   }));
   if (!making.length) {
     const li = el('li', 'idle');
-    li.append(glass('none'), el('span', '', 'All caught up'));
+    li.append(glass(), el('span', '', 'All caught up'));
     $('#making').append(li);
   }
   $('#ready').replaceChildren(...ready.map((o) => {
@@ -97,3 +97,8 @@ if (navigator.userAgent.includes('CoffeePOS')) {
 }
 
 refresh = poll(load, 3000);
+
+// This phone holds a copy of the menu and hands it back if the site ever loses it.
+const backUp = () => loadMenu().catch(() => {});
+backUp();
+setInterval(backUp, 60000);

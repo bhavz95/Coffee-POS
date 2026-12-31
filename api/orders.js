@@ -1,5 +1,6 @@
 import { add, list, mark } from '../lib/store.js';
-import { amount, EXTRAS, MENU } from '../public/menu.js';
+import { DEFAULTS } from '../lib/defaults.js';
+import { amount, getMenu, MAX } from '../lib/menu.js';
 
 const READY_SHOWN_MS = 30 * 60 * 1000;
 const MAX_OPEN = 100;
@@ -19,28 +20,36 @@ const guard = (fn) => async (req) => {
   }
 };
 
-// Keeps known extras only, in halves, within the limit.
-function pickExtras(input) {
+// Keeps sweeteners that are on the menu and in stock, in halves, within the limit.
+function pickExtras(menu, input) {
   const out = {};
-  for (const x of EXTRAS) {
-    const n = Math.min(x.max, Math.round(Number(input?.[x.id]) * 2) / 2);
-    if (n > 0) out[x.id] = n;
+  for (const x of menu.extras) {
+    const n = Math.min(MAX, Math.round(Number(input?.[x.id]) * 2) / 2);
+    if (n > 0 && !x.off) out[x.id] = n;
   }
   return out;
 }
 
-// The line shown in phone alerts.
-const describe = (drink, extras = {}) =>
-  [MENU.find((d) => d.id === drink)?.name ?? drink, ...EXTRAS.filter((x) => extras[x.id]).map((x) => amount(x, extras[x.id]))].join(', ');
+// What an order looks like is saved with it, so later menu edits leave it alone.
+const look = (menu, drink, extras) => ({
+  label: drink.name,
+  layers: drink.layers,
+  adds: menu.extras.filter((x) => extras[x.id]).map((x) => ({ n: extras[x.id], text: amount(x, extras[x.id]), color: x.color })),
+});
+
+const complete = (o) =>
+  o.label ? o : { ...o, ...look(DEFAULTS, DEFAULTS.drinks.find((d) => d.id === o.drink) || { name: o.drink, layers: [] }, o.extras || {}) };
 
 // The guest board. ?all=1 is the barista's view, with times.
 export const GET = guard(async (req) => {
-  const orders = (await list()).sort((a, b) => a.id - b.id || a.at - b.at);
+  const orders = (await list()).map(complete).sort((a, b) => a.id - b.id || a.at - b.at);
   const making = orders.filter((o) => o.status === 'making');
   const ready = orders.filter((o) => o.status === 'ready').sort((a, b) => b.readyAt - a.readyAt);
   if (new URL(req.url).searchParams.has('all')) return json({ v, making, ready, now: Date.now() });
 
-  const slim = ({ id, uid, name, drink, extras }) => ({ id, uid, name, drink, extras, text: describe(drink, extras) });
+  // `text` is the line shown in phone alerts.
+  const slim = ({ id, uid, name, drink, extras, label, layers, adds }) =>
+    ({ id, uid, name, drink, extras, label, layers, adds, text: [label, ...adds.map((x) => x.text)].join(', ') });
   return json(
     {
       v,
@@ -55,12 +64,16 @@ export const GET = guard(async (req) => {
 export const POST = guard(async (req) => {
   const body = await req.json().catch(() => null);
   const name = String(body?.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 24);
-  const drink = MENU.find((d) => d.id === body?.drink);
+  const menu = await getMenu();
+  const drink = menu.drinks.find((d) => d.id === body?.drink);
   if (!name) return json({ error: 'Add your name' }, 400);
   if (!drink) return json({ error: 'Pick a drink' }, 400);
+  if (drink.off) return json({ error: `${drink.name} just ran out` }, 409);
   if ((await list()).length >= MAX_OPEN) return json({ error: 'Queue is full' }, 429);
-  const { id } = await add(name, drink.id, pickExtras(body.extras));
-  return json({ id, name, drink: drink.id }, 201);
+  const extras = pickExtras(menu, body.extras);
+  const seen = look(menu, drink, extras);
+  const { id } = await add({ name, drink: drink.id, extras, ...seen });
+  return json({ id, name, ...seen }, 201);
 });
 
 export const PATCH = guard(async (req) => {

@@ -1,4 +1,4 @@
-import { $, api, chips, drinkName, el, glass, keepFresh, poll, stayAwake, who } from './shared.js';
+import { $, api, chips, el, glass, keepFresh, poll, stayAwake, who } from './shared.js';
 import { announce, isOn, prepare, toggle } from './sound.js';
 
 const seen = new Set();
@@ -14,8 +14,8 @@ function draw(list, orders, key) {
     if (!first && !seen.has(tag)) li.classList.add('new');
     seen.add(tag);
     const text = el('div');
-    text.append(who(o), el('span', 'what', drinkName(o.drink)), chips(o));
-    li.append(glass(o.drink), text);
+    text.append(who(o), el('span', 'what', o.label), chips(o));
+    li.append(glass(o.layers), text);
     list.append(li);
   });
 }

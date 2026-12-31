@@ -7,7 +7,7 @@ import { extname, join, normalize } from 'node:path';
 const root = fileURLToPath(new URL('../public', import.meta.url));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const port = Number(process.env.PORT || 3000);
-const apis = { '/api/orders': await import('../api/orders.js'), '/api/say': await import('../api/say.js') };
+const apis = { '/api/menu': await import('../api/menu.js'), '/api/orders': await import('../api/orders.js'), '/api/say': await import('../api/say.js') };
 
 export const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${port}`);

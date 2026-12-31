@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#dfe8ec"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><meta name="robots" content="noindex"><title>Menu</title></head>
+<body>
+<p class="net" role="status">Not saved</p>
+<main class="bar setup">
+  <a class="icon back" href="/barista" aria-label="Orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5l-7 7 7 7"/></svg></a>
+  <h1 class="sr">Menu</h1>
+  <section><h2>Drinks<button class="icon add" id="addDrink" aria-label="Add drink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></h2><ul id="drinks"></ul></section>
+  <section><h2>Sweeteners<button class="icon add" id="addExtra" aria-label="Add sweetener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></h2><ul id="extras"></ul></section>
+</main>
+<dialog id="editor" aria-label="Edit">
+  <form class="edit" id="form" novalidate>
+    <div class="top">
+      <input class="field" id="name" placeholder="Name" aria-label="Name" maxlength="24" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+      <button type="button" class="icon" id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+    <div class="pour" id="pour"><span></span><span id="preview"></span><button type="button" class="icon" id="unpour" aria-label="Remove top layer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div>
+    <div class="units" id="units" role="radiogroup" aria-label="Unit"></div>
+    <div class="swatches" id="swatches"></div>
+    <div class="edit-foot">
+      <button type="button" class="icon trash" id="remove" aria-label="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9.500 7V4.500h5V7M7 7l1 12.500h8L17 7"/></svg><span>Delete?</span></button>
+      <button type="button" class="icon" id="up" aria-label="Move up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <button type="button" class="icon" id="down" aria-label="Move down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+      <button class="big" id="save">Save</button>
+    </div>
+  </form>
+</dialog>
+<script type="module" src="setup.js"></script>
+</body>
+</html>
